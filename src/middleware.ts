@@ -28,12 +28,12 @@ type AnyObject = Record<string, unknown>;
  * Returns the original client with chat.completions.create (OpenAI) or
  * messages.create (Anthropic) patched.
  */
-export function track<T extends AnyObject>(client: T, options: TrackOptions = {}): T {
+export function track<T extends object>(client: T, options: TrackOptions = {}): T {
   const project = options.project ?? 'default';
   const note = options.note;
 
   // OpenAI-compatible client: client.chat.completions.create
-  const chat = client['chat'] as AnyObject | undefined;
+  const chat = (client as AnyObject)['chat'] as AnyObject | undefined;
   if (chat) {
     const completions = chat['completions'] as AnyObject | undefined;
     if (completions && typeof completions['create'] === 'function') {
@@ -60,7 +60,7 @@ export function track<T extends AnyObject>(client: T, options: TrackOptions = {}
   }
 
   // Anthropic-compatible client: client.messages.create
-  const messages = client['messages'] as AnyObject | undefined;
+  const messages = (client as AnyObject)['messages'] as AnyObject | undefined;
   if (messages && typeof messages['create'] === 'function') {
     const original = messages['create'].bind(messages) as (...args: unknown[]) => Promise<AnyObject>;
     messages['create'] = async (...args: unknown[]): Promise<AnyObject> => {
